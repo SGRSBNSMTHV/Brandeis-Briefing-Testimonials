@@ -155,13 +155,31 @@
           </p>
         </div>
 
+        <!-- Passport Size Photo Upload -->
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">3. Passport Size Photo <span class="text-slate-400 font-normal">(Optional)</span></h3>
+            <span class="text-[11px] text-slate-500">JPG / PNG &bull; Printed in Word report box</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <label for="photoFileInput" class="flex-1 w-full flex items-center justify-center rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
+              <span>Click to Upload Passport Size Photo (PNG / JPG)</span>
+              <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+            </label>
+            <div id="photoPreviewWrap" class="hidden flex flex-col items-center gap-1 shrink-0">
+              <img id="photoPreview" src="" alt="Passport photo preview" class="w-20 h-24 object-cover border-2 border-navy-900 rounded-lg bg-white shadow-sm">
+              <button type="button" onclick="clearUploadedPhoto()" class="text-[11px] font-semibold text-red-600 hover:text-red-800">Remove</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Signature Capture -->
         <div class="pt-3 border-t border-slate-100 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">3. Capture Signature <span class="text-red-600">*</span></h3>
+            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">4. Capture Signature <span class="text-red-600">*</span></h3>
             <div class="inline-flex rounded-lg bg-slate-200 p-0.5 text-xs font-bold">
               <button type="button" id="sig-tab-draw" onclick="switchSigMode('draw')" class="px-3 py-1 rounded-md bg-navy-900 text-white transition">Draw</button>
-              <button type="button" id="sig-tab-upload" onclick="switchSigMode('upload')" class="px-3 py-1 rounded-md text-slate-700 transition">Upload Photo</button>
+              <button type="button" id="sig-tab-upload" onclick="switchSigMode('upload')" class="px-3 py-1 rounded-md text-slate-700 transition">Upload Image</button>
             </div>
           </div>
 
@@ -169,14 +187,12 @@
           <div id="sig-panel-draw" class="space-y-1.5">
             <div class="relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
               <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-                Sign here using your mouse or finger
+                Sign here using mouse or finger
               </span>
               <canvas id="signatureCanvas" class="w-full h-36 block touch-none cursor-crosshair"></canvas>
             </div>
             <div class="flex justify-end">
-              <button type="button" onclick="clearCanvas()" class="text-xs font-semibold text-red-600 hover:text-red-800">
-                Clear Signature
-              </button>
+              <button type="button" onclick="clearCanvas()" class="text-xs font-semibold text-red-600 hover:text-red-800">Clear Signature</button>
             </div>
           </div>
 
@@ -289,6 +305,7 @@
                 <th class="py-3 px-3">Name, Age &amp; Address</th>
                 <th class="py-3 px-3">SB / FDR &amp; Amount</th>
                 <th class="py-3 px-3">Statement Preview</th>
+                <th class="py-3 px-3 text-center">Photo</th>
                 <th class="py-3 px-3 text-center">Signature</th>
                 <th class="py-3 px-3 text-center">Status</th>
                 <th class="py-3 px-3 text-center">Actions</th>
@@ -469,6 +486,9 @@
         const sigLink = r.signatureUrl && r.signatureUrl.startsWith('http')
           ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="text-navy-700 font-bold underline">View</a>`
           : '<span class="text-slate-400">-</span>';
+        const photoLink = r.photoUrl && r.photoUrl.startsWith('http')
+          ? `<a href="${escapeHtml(r.photoUrl)}" target="_blank" rel="noopener noreferrer" class="text-navy-700 font-bold underline">View</a>`
+          : '<span class="text-slate-400">-</span>';
 
         return `
           <tr class="hover:bg-slate-50 align-top">
@@ -485,6 +505,7 @@
             <td class="py-3 px-3 max-w-xs">
               <div class="line-clamp-3 text-slate-700">${escapeHtml(r.testimonialText)}</div>
             </td>
+            <td class="py-3 px-3 text-center">${photoLink}</td>
             <td class="py-3 px-3 text-center">${sigLink}</td>
             <td class="py-3 px-3 text-center">
               <span class="inline-block border rounded-full px-2.5 py-0.5 font-bold ${badge}">${escapeHtml(st)}</span>
@@ -570,17 +591,16 @@
 
           <div class="no-print">
             <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-          </div>
-          <script>
-            window.addEventListener('load', function() {
-              setTimeout(function() { window.print(); }, 350);
-            });
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
-      showToast(`PDF report opened for ${rec.fullName}!`, 'success');
+    // Convert a Google Drive share/view URL into a direct embeddable image URL for Word/HTML
+    function getDriveDirectImageUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (!trimmed.startsWith('http')) return '';
+      const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+      }
+      return trimmed;
     }
 
     // Download an editable Microsoft Word (.doc) file formatted to the Brandeis Briefing template
@@ -593,6 +613,12 @@
         : (rec.signatureUrl && rec.signatureUrl.startsWith('http')
             ? `<a href="${escapeHtml(rec.signatureUrl)}" style="color:#0F2342;font-weight:bold;font-size:9.5pt;">(View Signature on Google Drive)</a><br>`
             : '');
+      const directPhotoUrl = getDriveDirectImageUrl(rec.photoUrl);
+      const photoBoxContent = rec.photoDataUrl
+        ? `<img src="${rec.photoDataUrl}" alt="Passport Photo" width="98" height="120" style="width:98px;height:120px;object-fit:cover;display:block;margin:0 auto;" />`
+        : (directPhotoUrl
+            ? `<img src="${escapeHtml(directPhotoUrl)}" alt="Passport Photo" width="98" height="120" style="width:98px;height:120px;object-fit:cover;display:block;margin:0 auto;" />`
+            : 'PHOTO<br>PASSPORT<br>SIZE');
 
       const docHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -641,7 +667,7 @@
                 <p><strong>Date:-</strong> ${escapeHtml(dateStr)}.</p>
               </td>
               <td class="photo-box">
-                PHOTO<br>PASSPORT<br>SIZE
+                ${photoBoxContent}
               </td>
             </tr>
           </table>
@@ -756,7 +782,8 @@
         amountInRs,
         statementDate: formattedDate,
         testimonialText,
-        signatureDataUrl
+        signatureDataUrl,
+        photoDataUrl: uploadedPhotoDataUrl
       });
     }
 
@@ -801,7 +828,7 @@
     let sigMode = 'draw';
     let hasDrawn = false;
     let uploadedSigDataUrl = '';
-
+    let uploadedPhotoDataUrl = '';
     // Initialize default date and responsive signature canvas
     window.addEventListener('DOMContentLoaded', () => {
       const dateInput = document.getElementById('statementDate');
@@ -944,10 +971,32 @@
       document.getElementById('sigUploadPreviewWrap')?.classList.add('hidden');
     }
 
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoDataUrl = reader.result;
+        const preview = document.getElementById('photoPreview');
+        const wrap = document.getElementById('photoPreviewWrap');
+        if (preview) preview.src = uploadedPhotoDataUrl;
+        if (wrap) wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedPhoto() {
+      uploadedPhotoDataUrl = '';
+      const input = document.getElementById('photoFileInput');
+      if (input) input.value = '';
+      document.getElementById('photoPreviewWrap')?.classList.add('hidden');
+    }
+
     function resetForm() {
       document.getElementById('statement-form')?.reset();
       clearCanvas();
       clearUploadedSig();
+      clearUploadedPhoto();
       const dateInput = document.getElementById('statementDate');
       if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
       enforceWordLimit();
@@ -1000,6 +1049,7 @@
         statementDate,
         testimonialText,
         signatureDataUrl,
+        photoDataUrl: uploadedPhotoDataUrl,
         status: 'Pending'
       };
 
