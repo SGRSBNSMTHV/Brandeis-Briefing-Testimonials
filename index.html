@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Statement & Testimonial PDF Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 900: '#0F2342', 800: '#16325C', 700: '#1E437A' },
+            amber: { 500: '#F59E0B', 600: '#D97706' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-navy-900 text-white border-b-4 border-amber-500 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-5 text-center sm:text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-navy-800 text-amber-400 border border-navy-700 px-2.5 py-0.5 rounded-full mb-1">
+          Statement &amp; PDF Utility
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Member Testimonial &amp; Briefing Generator</h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Enter your particulars, write your statement (up to 200 words), sign, and download a formatted PDF.</p>
+      </div>
+      <div class="flex items-center gap-2 self-center sm:self-start">
+        <button type="button" onclick="openWebhookModal()" class="text-xs font-bold bg-navy-800 hover:bg-navy-700 border border-navy-700 text-amber-300 px-3.5 py-2 rounded-xl transition">
+          Webhook Settings
+        </button>
+        <button type="button" onclick="resetForm()" class="text-xs font-bold bg-navy-800 hover:bg-navy-700 border border-navy-700 text-slate-200 px-3.5 py-2 rounded-xl transition">
+          Clear Form
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 flex gap-2">
+      <button type="button" id="tab-form-btn" onclick="switchTab('form')" class="px-4 py-3 text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition">
+        Submit Statement
+      </button>
+      <button type="button" id="tab-admin-btn" onclick="switchTab('admin')" class="px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition">
+        Admin Approval
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- FORM VIEW -->
+    <div id="view-form">
+    <form id="statement-form" onsubmit="handleGeneratePDF(event)" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-navy-800 text-white px-5 py-3.5">
+        <h2 class="text-sm sm:text-base font-bold">1. Account Holder Particulars</h2>
+        <p class="text-xs text-slate-300 mt-0.5">All fields marked with * are mandatory.</p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Name & Age -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="fullName" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Full Name <span class="text-red-600">*</span>
+            </label>
+            <input type="text" id="fullName" required placeholder="Full name as per bank account"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+          </div>
+          <div>
+            <label for="age" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Age (Years) <span class="text-red-600">*</span>
+            </label>
+            <input type="number" id="age" required min="1" max="120" placeholder="e.g. 65"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label for="address" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+            Full Postal Address <span class="text-red-600">*</span>
+          </label>
+          <textarea id="address" required rows="2" placeholder="Door No., Street, Area, City, PIN Code"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
+        </div>
+
+        <!-- Phone & SB Account -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="phone" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Phone / Mobile Number <span class="text-red-600">*</span>
+            </label>
+            <input type="tel" id="phone" required maxlength="10" pattern="[0-9]{10}"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+              placeholder="10-digit mobile number"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+          </div>
+          <div>
+            <label for="sbAccount" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              SB Account / FDR No. <span class="text-red-600">*</span>
+            </label>
+            <input type="text" id="sbAccount" required placeholder="e.g. 0011614 / FDR No."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+          </div>
+        </div>
+
+        <!-- Date & Amount in Rs. -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="amountInRs" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Amount in Rs. (&#8377;) <span class="text-red-600">*</span>
+            </label>
+            <input type="text" id="amountInRs" required placeholder="e.g. 62,00,000"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+          </div>
+          <div>
+            <label for="statementDate" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Date <span class="text-red-600">*</span>
+            </label>
+            <input type="date" id="statementDate" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 outline-none">
+          </div>
+        </div>
+
+        <!-- Free Text Testimonial (200 words max) -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+            <label for="testimonialText" class="block text-xs font-bold text-slate-700 uppercase">
+              2. Statement / Testimonial (Up to 200 Words) <span class="text-red-600">*</span>
+            </label>
+            <span id="wordCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 w-fit">
+              0 / 200 words
+            </span>
+          </div>
+          <textarea id="testimonialText" required rows="7" oninput="enforceWordLimit()"
+            placeholder="Write your statement, hardship, or testimonial clearly here (maximum 200 words)..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
+          <p id="wordLimitWarning" class="hidden text-xs font-semibold text-amber-700 mt-1">
+            You have reached the 200-word limit.
+          </p>
+        </div>
+
+        <!-- Signature Capture -->
+        <div class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">3. Capture Signature <span class="text-red-600">*</span></h3>
+            <div class="inline-flex rounded-lg bg-slate-200 p-0.5 text-xs font-bold">
+              <button type="button" id="sig-tab-draw" onclick="switchSigMode('draw')" class="px-3 py-1 rounded-md bg-navy-900 text-white transition">Draw</button>
+              <button type="button" id="sig-tab-upload" onclick="switchSigMode('upload')" class="px-3 py-1 rounded-md text-slate-700 transition">Upload Photo</button>
+            </div>
+          </div>
+
+          <!-- Draw Panel -->
+          <div id="sig-panel-draw" class="space-y-1.5">
+            <div class="relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+              <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                Sign here using your mouse or finger
+              </span>
+              <canvas id="signatureCanvas" class="w-full h-36 block touch-none cursor-crosshair"></canvas>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="clearCanvas()" class="text-xs font-semibold text-red-600 hover:text-red-800">
+                Clear Signature
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Panel -->
+          <div id="sig-panel-upload" class="hidden space-y-2">
+            <label for="sigFileInput" class="flex items-center justify-center w-full rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
+              <span>Click to Select Scanned Signature Image (PNG / JPG)</span>
+              <input type="file" id="sigFileInput" accept="image/*" onchange="handleSigUpload(event)" class="hidden">
+            </label>
+            <div id="sigUploadPreviewWrap" class="hidden flex flex-col items-center gap-1.5">
+              <img id="sigUploadPreview" src="" alt="Signature preview" class="h-16 object-contain border rounded-lg bg-white p-1">
+              <button type="button" onclick="clearUploadedSig()" class="text-xs font-semibold text-red-600 hover:text-red-800">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3"/>
+            </svg>
+            <span id="submitBtnLabel">Save &amp; Download PDF</span>
+          </button>
+          <button type="button" onclick="downloadFormAsWord()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span>Download Word (.doc)</span>
+          </button>
+        </div>
+      </div>
+    </form>
+    </div>
+
+    <!-- ADMIN APPROVAL VIEW -->
+    <section id="view-admin" class="hidden space-y-5">
+      <!-- Admin Login Gate -->
+      <div id="admin-login-gate" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mt-4">
+        <div class="bg-navy-900 text-white px-6 py-5 text-center">
+          <h2 class="text-lg font-bold">Admin Approval Access</h2>
+          <p class="text-xs text-slate-300 mt-1">Sign in with your Admin User ID and Password to review or approve testimonials.</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label for="adminUserId" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">User ID</label>
+            <input type="text" id="adminUserId" required placeholder="Enter Admin User ID"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 outline-none">
+          </div>
+          <div>
+            <label for="adminPassInput" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Password</label>
+            <input type="password" id="adminPassInput" required placeholder="Enter Password"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 outline-none">
+          </div>
+          <p id="admin-login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            Invalid User ID or Password. Please try again.
+          </p>
+          <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl shadow-sm text-sm transition">
+            Unlock Admin Tool
+          </button>
+        </form>
+      </div>
+
+      <!-- Protected Admin Content -->
+      <div id="admin-protected-content" class="hidden space-y-5">
+      <!-- Stats -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Total</div>
+          <div id="stat-total" class="text-2xl font-extrabold text-navy-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Pending</div>
+          <div id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase">Approved</div>
+          <div id="stat-approved" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="fetchAdminRecords(true)" class="bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            Refresh from Google Sheet
+          </button>
+          <button type="button" onclick="openWebhookModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            Webhook Settings &amp; Script
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            Logout
+          </button>
+        </div>
+        <select id="adminStatusFilter" onchange="renderAdminTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-navy-900 text-white uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="py-3 px-3 text-center">Sl</th>
+                <th class="py-3 px-3">Name, Age &amp; Address</th>
+                <th class="py-3 px-3">SB / FDR &amp; Amount</th>
+                <th class="py-3 px-3">Statement Preview</th>
+                <th class="py-3 px-3 text-center">Signature</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <div id="admin-empty" class="hidden py-10 text-center text-slate-500 text-sm">
+          No testimonials found. Click <strong>Refresh from Google Sheet</strong> to load live entries.
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Webhook Settings & Two-Way Script Modal -->
+  <div id="webhook-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Two-Way Webhook URL &amp; Script</h3>
+        <button type="button" onclick="closeWebhookModal()" class="text-slate-300 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="webhookUrlInput" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Google Apps Script Web App URL</label>
+          <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-navy-700">
+          <p class="text-[11px] text-slate-500 mt-1">Saved locally in your browser so both submissions and Admin Approvals sync to the same Google Sheet.</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeWebhookModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl">Cancel</button>
+          <button type="button" onclick="saveWebhookUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Save &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default placeholder; overridden by Webhook Settings modal (saved in localStorage)
+    const DEFAULT_STATEMENT_WEBHOOK_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+    const WEBHOOK_STORAGE_KEY = 'statement_testimonial_webhook_url_v1';
+    const ADMIN_AUTH_KEY = 'statement_admin_session_v1';
+    const ADMIN_USER = 'vedike_admin';
+    const ADMIN_PASS = 'SGRB@2026';
+    let isAdminLoggedIn = false;
+    let adminRecords = [];
+
+    function isAdminSessionActive() {
+      if (isAdminLoggedIn) return true;
+      try { return sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true'; } catch (e) { return false; }
+    }
+
+    function syncAdminGateUI() {
+      const gate = document.getElementById('admin-login-gate');
+      const content = document.getElementById('admin-protected-content');
+      const active = isAdminSessionActive();
+      gate?.classList.toggle('hidden', active);
+      content?.classList.toggle('hidden', !active);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = (document.getElementById('adminUserId')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('adminPassInput')?.value || '').trim();
+      const errEl = document.getElementById('admin-login-error');
+
+      if (user === ADMIN_USER.toLowerCase() && pass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        try { sessionStorage.setItem(ADMIN_AUTH_KEY, 'true'); } catch (err) {}
+        errEl?.classList.add('hidden');
+        syncAdminGateUI();
+        fetchAdminRecords(false);
+        showToast('Admin Approval unlocked.', 'success');
+      } else {
+        errEl?.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      try { sessionStorage.removeItem(ADMIN_AUTH_KEY); } catch (err) {}
+      syncAdminGateUI();
+      showToast('Logged out of Admin Tool.', 'info');
+    }
+
+    function getWebhookUrl() {
+      try {
+        return (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim() || DEFAULT_STATEMENT_WEBHOOK_URL;
+      } catch (e) {
+        return DEFAULT_STATEMENT_WEBHOOK_URL;
+      }
+    }
+
+    function openWebhookModal() {
+      const input = document.getElementById('webhookUrlInput');
+      if (input) input.value = getWebhookUrl() === DEFAULT_STATEMENT_WEBHOOK_URL ? '' : getWebhookUrl();
+      document.getElementById('webhook-modal')?.classList.remove('hidden');
+    }
+
+    function closeWebhookModal() {
+      document.getElementById('webhook-modal')?.classList.add('hidden');
+    }
+
+    function saveWebhookUrl() {
+      const val = (document.getElementById('webhookUrlInput')?.value || '').trim();
+      if (val) {
+        try { localStorage.setItem(WEBHOOK_STORAGE_KEY, val); } catch (e) {}
+        showToast('Webhook URL saved!', 'success');
+        closeWebhookModal();
+        fetchAdminRecords(true);
+      } else {
+        showToast('Please paste a valid Web App URL.', 'warning');
+      }
+    }
+
+    function switchTab(tab) {
+      const formView = document.getElementById('view-form');
+      const adminView = document.getElementById('view-admin');
+      const formBtn = document.getElementById('tab-form-btn');
+      const adminBtn = document.getElementById('tab-admin-btn');
+
+      if (tab === 'admin') {
+        formView?.classList.add('hidden');
+        adminView?.classList.remove('hidden');
+        formBtn.className = 'px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition';
+        adminBtn.className = 'px-4 py-3 text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition';
+        syncAdminGateUI();
+        if (isAdminSessionActive()) {
+          fetchAdminRecords(false);
+        }
+      } else {
+        adminView?.classList.add('hidden');
+        formView?.classList.remove('hidden');
+        adminBtn.className = 'px-4 py-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-navy-900 transition';
+        formBtn.className = 'px-4 py-3 text-sm font-bold border-b-2 border-navy-900 text-navy-900 transition';
+      }
+    }
+
+    async function fetchAdminRecords(showMsg = true) {
+      const url = getWebhookUrl();
+      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+        if (showMsg) showToast('Click "Webhook Settings" and paste your deployed Web App URL first.', 'warning');
+        renderAdminTable();
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=getRecords&t=${Date.now()}`);
+        const json = await res.json();
+        if (json && json.status === 'success' && Array.isArray(json.records)) {
+          adminRecords = json.records;
+          renderAdminTable();
+          if (showMsg) showToast(`Loaded ${adminRecords.length} testimonial(s).`, 'success');
+        }
+      } catch (err) {
+        if (showMsg) showToast('Could not fetch records. Check your Web App URL and deployment.', 'error');
+      }
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-tbody');
+      const empty = document.getElementById('admin-empty');
+      const filter = document.getElementById('adminStatusFilter')?.value || '';
+      if (!tbody) return;
+
+      document.getElementById('stat-total').textContent = adminRecords.length;
+      document.getElementById('stat-pending').textContent = adminRecords.filter(r => (r.status || 'Pending') === 'Pending').length;
+      document.getElementById('stat-approved').textContent = adminRecords.filter(r => r.status === 'Approved').length;
+
+      const list = filter ? adminRecords.filter(r => (r.status || 'Pending') === filter) : adminRecords;
+      empty?.classList.toggle('hidden', list.length > 0);
+
+      tbody.innerHTML = list.map(r => {
+        const st = r.status || 'Pending';
+        const badge = st === 'Approved'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (st === 'Rejected' ? 'bg-red-100 text-red-800 border-red-300' : 'bg-amber-100 text-amber-800 border-amber-300');
+        const sigLink = r.signatureUrl && r.signatureUrl.startsWith('http')
+          ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="text-navy-700 font-bold underline">View</a>`
+          : '<span class="text-slate-400">-</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="py-3 px-3 text-center font-bold text-slate-600">${escapeHtml(r.slNo)}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-navy-900">${escapeHtml(r.fullName)} ${r.age ? `<span class="text-slate-500 font-normal">(${escapeHtml(r.age)} yrs)</span>` : ''}</div>
+              <div class="text-slate-600 text-[11px] leading-snug mt-0.5">${escapeHtml(r.address || '-')}</div>
+              <div class="text-slate-500 mt-0.5">${escapeHtml(r.phone)}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(r.sbAccount)}</div>
+              <div class="text-slate-500">Rs. ${escapeHtml(r.amountInRs)}/-</div>
+            </td>
+            <td class="py-3 px-3 max-w-xs">
+              <div class="line-clamp-3 text-slate-700">${escapeHtml(r.testimonialText)}</div>
+            </td>
+            <td class="py-3 px-3 text-center">${sigLink}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block border rounded-full px-2.5 py-0.5 font-bold ${badge}">${escapeHtml(st)}</span>
+            </td>
+            <td class="py-3 px-3 text-center space-x-1 whitespace-nowrap">
+              <button type="button" onclick="downloadAdminRecordPDF(${r.sheetRow})" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-2.5 py-1 rounded-lg">PDF</button>
+              <button type="button" onclick="downloadAdminRecordWord(${r.sheetRow})" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-2.5 py-1 rounded-lg">Word</button>
+              <button type="button" onclick="updateTestimonialStatus(${r.sheetRow}, 'Approved')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded-lg">Approve</button>
+              <button type="button" onclick="updateTestimonialStatus(${r.sheetRow}, 'Rejected')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded-lg">Reject</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function downloadAdminRecordPDF(sheetRow) {
+      const rec = adminRecords.find(r => Number(r.sheetRow) === Number(sheetRow));
+      if (!rec) {
+        showToast('Record not found.', 'warning');
+        return;
+      }
+
+      const win = window.open('', '_blank', 'width=850,height=950');
+      if (!win) {
+        showToast('Please allow pop-ups in your browser to generate the PDF.', 'error');
+        return;
+      }
+
+      const sigBlockHtml = rec.signatureUrl && rec.signatureUrl.startsWith('http')
+        ? `<div style="font-size:11px;margin-bottom:6px;"><a href="${escapeHtml(rec.signatureUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0F2342;font-weight:700;">View Signature on Google Drive</a></div>`
+        : '';
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <title>Statement - ${escapeHtml(rec.fullName)}</title>
+          <style>
+            @page { size: A4; margin: 18mm; }
+            body { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.55; margin: 0; padding: 0; }
+            .doc-header { border-bottom: 3px solid #0F2342; padding-bottom: 10px; margin-bottom: 18px; text-align: center; }
+            .doc-header h1 { margin: 0; font-size: 18px; color: #0F2342; text-transform: uppercase; letter-spacing: 0.5px; }
+            .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+            .meta-table td { padding: 7px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+            .meta-label { width: 30%; background: #f8fafc; font-weight: 700; color: #0F2342; }
+            .statement-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px; min-height: 180px; font-size: 13.5px; white-space: pre-wrap; margin-bottom: 26px; }
+            .section-title { font-size: 13px; font-weight: 700; color: #0F2342; text-transform: uppercase; margin-bottom: 6px; }
+            .sig-block { display: flex; justify-content: flex-end; margin-top: 24px; }
+            .sig-inner { text-align: center; min-width: 220px; }
+            .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-size: 13px; font-weight: 700; color: #0F2342; }
+            .no-print { text-align: center; margin-top: 28px; }
+            .print-btn { background: #0F2342; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="doc-header">
+            <h1>Member Statement / Testimonial</h1>
+          </div>
+
+          <table class="meta-table">
+            <tr><td class="meta-label">Name</td><td>${escapeHtml(rec.fullName)}</td></tr>
+            <tr><td class="meta-label">Age</td><td>${escapeHtml(rec.age)} years</td></tr>
+            <tr><td class="meta-label">Address</td><td>${escapeHtml(rec.address)}</td></tr>
+            <tr><td class="meta-label">Phone Number</td><td>${escapeHtml(rec.phone)}</td></tr>
+            <tr><td class="meta-label">SB Account / FDR No.</td><td>${escapeHtml(rec.sbAccount)}</td></tr>
+            <tr><td class="meta-label">Amount in Rs.</td><td>Rs. ${escapeHtml(rec.amountInRs)}/-</td></tr>
+            <tr><td class="meta-label">Date</td><td>${escapeHtml(rec.statementDate || rec.submittedAt)}</td></tr>
+            <tr><td class="meta-label">Status</td><td>${escapeHtml(rec.status || 'Pending')}</td></tr>
+          </table>
+
+          <div class="section-title">Statement / Testimonial</div>
+          <div class="statement-box">${escapeHtml(rec.testimonialText)}</div>
+
+          <div class="sig-block">
+            <div class="sig-inner">
+              ${sigBlockHtml}
+              <div class="sig-line">${escapeHtml(rec.fullName)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">Signature of the Account Holder</div>
+            </div>
+          </div>
+
+          <div class="no-print">
+            <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+          </div>
+          <script>
+            window.addEventListener('load', function() {
+              setTimeout(function() { window.print(); }, 350);
+            });
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      showToast(`PDF report opened for ${rec.fullName}!`, 'success');
+    }
+
+    // Download an editable Microsoft Word (.doc) file formatted to the Brandeis Briefing template
+    function exportRecordToWord(rec) {
+      const safeName = String(rec.fullName || 'Member').replace(/[\\\/:*?"<>|]/g, '_').trim();
+      const dateStr = rec.submittedAt || rec.statementDate || '';
+      const amtStr = rec.amountInRs ? `Rs. ${escapeHtml(rec.amountInRs)}/-` : '_______________';
+      const sigHtml = rec.signatureDataUrl
+        ? `<img src="${rec.signatureDataUrl}" alt="Signature" style="height:54px;max-width:200px;object-fit:contain;margin-bottom:4px;" /><br>`
+        : (rec.signatureUrl && rec.signatureUrl.startsWith('http')
+            ? `<a href="${escapeHtml(rec.signatureUrl)}" style="color:#0F2342;font-weight:bold;font-size:9.5pt;">(View Signature on Google Drive)</a><br>`
+            : '');
+
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <title>Brandeis Briefing - ${escapeHtml(rec.fullName)}</title>
+          <style>
+            @page { size: A4; margin: 18mm 18mm 16mm 18mm; }
+            body { font-family: "Verdana", "Arial", sans-serif; color: #000000; font-size: 11pt; line-height: 1.4; }
+            p { margin: 4px 0; }
+            table { border-collapse: collapse; width: 100%; }
+            .top-table td { vertical-align: top; border: none; padding: 0; }
+            .photo-box {
+              width: 110px;
+              height: 132px;
+              border: 1.5px solid #000000;
+              text-align: center;
+              vertical-align: middle !important;
+              font-size: 8.5pt;
+              font-weight: bold;
+              color: #333333;
+              padding: 6px;
+            }
+            .to-table { margin-top: 6px; margin-bottom: 12px; font-size: 10pt; }
+            .to-table td {
+              width: 50%;
+              border: none;
+              padding: 6px 8px;
+              vertical-align: top;
+              line-height: 1.3;
+            }
+            .sub-line { margin-top: 10px; margin-bottom: 12px; font-weight: bold; }
+            .statement-body { text-align: justify; white-space: pre-wrap; margin: 10px 0 18px 0; line-height: 1.5; }
+            .closing { margin-top: 18px; }
+          </style>
+        </head>
+        <body>
+          <!-- Header: From details + Passport Size Photo Box -->
+          <table class="top-table">
+            <tr>
+              <td style="padding-right: 14px;">
+                <p><strong>From:</strong> ${escapeHtml(rec.fullName)}, Aged ${escapeHtml(rec.age)} years, ${escapeHtml(rec.address)}.</p>
+                <p><strong>Mob.:-</strong> ${escapeHtml(rec.phone)}.</p>
+                <p><strong>Date:-</strong> ${escapeHtml(dateStr)}.</p>
+              </td>
+              <td class="photo-box">
+                PHOTO<br>PASSPORT<br>SIZE
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin-top: 12px; font-weight: bold;">To:</p>
+          <table class="to-table">
+            <tr>
+              <td>
+                The Prime Minister&rsquo;s Office,<br>
+                Seva Teerth, Central Secretariat,<br>
+                Vijay Chowk Area, Delhi &ndash; 110011.
+              </td>
+              <td>
+                Finance Ministry Office,<br>
+                Room No. 15074&ndash;15075, 5th Floor, B-Wing,<br>
+                Kartavya Bhawan &ndash; 1, New Delhi &ndash; 110001.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Chief Minister of Karnataka,<br>
+                Room No. 323 / 323A, 3rd Floor,<br>
+                Vidhana Soudha, Ambedkar Veedhi, Bengaluru, 560001.
+              </td>
+              <td>
+                Reserve Bank Of India,<br>
+                10/3/8, Nrupathunga Rd, Opp St, Nunegundlapalli,<br>
+                Ambedkar Veedhi, Bengaluru, 560001.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                Registrar of Cooperative Societies,<br>
+                Ali Asker Rd, near Lok Bhavan, Karnataka,<br>
+                Vasanth Nagar, Bengaluru, 560001.
+              </td>
+              <td>
+                Administrator, Sri. Guru Raghavendra Sahakara Bank Niyamita,<br>
+                No.15, Subbarama Chetty Road,<br>
+                Bengaluru &ndash; 560 004.
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin-top: 10px;">Dear Sirs,</p>
+          <p class="sub-line">
+            Sub.:- I have been cheated of ${amtStr} in the scam perpetrated by Sri. Guru Raghavendra Sahakara Bank (&ldquo;SGRSB&rdquo;).
+          </p>
+
+          <div class="statement-body">${escapeHtml(rec.testimonialText)}</div>
+
+          <div class="closing">
+            <p>Sincerely,</p>
+            <p style="margin-top: 10px;">${sigHtml}<strong>${escapeHtml(rec.fullName)},</strong></p>
+            <p><strong>SGRSB Savings A/c / FDR No.:-</strong> ${escapeHtml(rec.sbAccount)}.</p>
+            <p><strong>Amount Lost:-</strong> ${amtStr}.</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Brandeis_Briefing_${safeName}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Word document downloaded for ${rec.fullName}!`, 'success');
+    }
+
+    function downloadAdminRecordWord(sheetRow) {
+      const rec = adminRecords.find(r => Number(r.sheetRow) === Number(sheetRow));
+      if (!rec) {
+        showToast('Record not found.', 'warning');
+        return;
+      }
+      exportRecordToWord(rec);
+    }
+
+    function downloadFormAsWord() {
+      const fullName = document.getElementById('fullName').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const sbAccount = document.getElementById('sbAccount').value.trim();
+      const amountInRs = document.getElementById('amountInRs').value.trim();
+      const statementDate = document.getElementById('statementDate').value;
+      const testimonialText = document.getElementById('testimonialText').value.trim();
+
+      if (!fullName || !testimonialText) {
+        showToast('Please enter at least your Name and Statement before downloading Word.', 'warning');
+        return;
+      }
+
+      const signatureDataUrl = sigMode === 'upload'
+        ? uploadedSigDataUrl
+        : (hasDrawn ? canvas.toDataURL('image/png') : '');
+
+      const formattedDate = statementDate
+        ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        : '';
+
+      exportRecordToWord({
+        fullName,
+        age,
+        address,
+        phone,
+        sbAccount,
+        amountInRs,
+        statementDate: formattedDate,
+        testimonialText,
+        signatureDataUrl
+      });
+    }
+
+    async function updateTestimonialStatus(sheetRow, newStatus) {
+      const url = getWebhookUrl();
+      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+        showToast('Please set your Webhook URL first.', 'warning');
+        return;
+      }
+
+      if (newStatus === 'Rejected') {
+        adminRecords = adminRecords.filter(r => Number(r.sheetRow) !== Number(sheetRow));
+      } else {
+        const rec = adminRecords.find(r => Number(r.sheetRow) === Number(sheetRow));
+        if (rec) rec.status = newStatus;
+      }
+      renderAdminTable();
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            sheetRow: sheetRow,
+            status: newStatus
+          })
+        });
+        if (newStatus === 'Rejected') {
+          showToast('Record deleted from Google Sheet!', 'success');
+          setTimeout(() => fetchAdminRecords(false), 1200);
+        } else {
+          showToast(`Status updated to ${newStatus} in Google Sheet!`, 'success');
+        }
+      } catch (err) {
+        showToast('Failed to update Google Sheet status.', 'error');
+      }
+    }
+
+    const MAX_WORDS = 200;
+    let sigMode = 'draw';
+    let hasDrawn = false;
+    let uploadedSigDataUrl = '';
+
+    // Initialize default date and responsive signature canvas
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('statementDate');
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+      initSignaturePad();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-navy-900 border-amber-400',
+        error: 'bg-red-600 text-white border-red-500',
+        info: 'bg-navy-900 text-white border-navy-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-semibold shadow-lg ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // Live 200-word counter and hard limit
+    function enforceWordLimit() {
+      const textarea = document.getElementById('testimonialText');
+      const badge = document.getElementById('wordCountBadge');
+      const warning = document.getElementById('wordLimitWarning');
+      if (!textarea || !badge) return;
+
+      const words = textarea.value.trim().split(/\s+/).filter(Boolean);
+      if (words.length > MAX_WORDS) {
+        textarea.value = words.slice(0, MAX_WORDS).join(' ');
+        warning?.classList.remove('hidden');
+      } else {
+        warning?.classList.toggle('hidden', words.length < MAX_WORDS);
+      }
+
+      const finalCount = textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
+      badge.textContent = `${finalCount} / ${MAX_WORDS} words`;
+      badge.className = finalCount >= MAX_WORDS
+        ? 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 w-fit'
+        : 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 w-fit';
+    }
+
+    // Signature Mode Switcher
+    function switchSigMode(mode) {
+      sigMode = mode;
+      document.getElementById('sig-panel-draw')?.classList.toggle('hidden', mode !== 'draw');
+      document.getElementById('sig-panel-upload')?.classList.toggle('hidden', mode !== 'upload');
+      document.getElementById('sig-tab-draw').className = mode === 'draw' ? 'px-3 py-1 rounded-md bg-navy-900 text-white transition' : 'px-3 py-1 rounded-md text-slate-700 transition';
+      document.getElementById('sig-tab-upload').className = mode === 'upload' ? 'px-3 py-1 rounded-md bg-navy-900 text-white transition' : 'px-3 py-1 rounded-md text-slate-700 transition';
+      if (mode === 'draw') resizeSigCanvas();
+    }
+
+    // Responsive Signature Canvas
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function resizeSigCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0F2342';
+      }
+    }
+
+    function initSignaturePad() {
+      resizeSigCanvas();
+      window.addEventListener('resize', resizeSigCanvas);
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        drawing = true;
+        hasDrawn = true;
+        document.getElementById('sigPlaceholder')?.classList.add('hidden');
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('mousemove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      window.addEventListener('mouseup', () => { drawing = false; });
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        drawing = true;
+        hasDrawn = true;
+        document.getElementById('sigPlaceholder')?.classList.add('hidden');
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => { drawing = false; });
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+      document.getElementById('sigPlaceholder')?.classList.remove('hidden');
+    }
+
+    function handleSigUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedSigDataUrl = reader.result;
+        const preview = document.getElementById('sigUploadPreview');
+        const wrap = document.getElementById('sigUploadPreviewWrap');
+        if (preview) preview.src = uploadedSigDataUrl;
+        if (wrap) wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedSig() {
+      uploadedSigDataUrl = '';
+      const input = document.getElementById('sigFileInput');
+      if (input) input.value = '';
+      document.getElementById('sigUploadPreviewWrap')?.classList.add('hidden');
+    }
+
+    function resetForm() {
+      document.getElementById('statement-form')?.reset();
+      clearCanvas();
+      clearUploadedSig();
+      const dateInput = document.getElementById('statementDate');
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+      enforceWordLimit();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Generate clean printable A4 PDF view & save data + signature to Google Sheet/Drive
+    async function handleGeneratePDF(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const sbAccount = document.getElementById('sbAccount').value.trim();
+      const amountInRs = document.getElementById('amountInRs').value.trim();
+      const statementDate = document.getElementById('statementDate').value;
+      const testimonialText = document.getElementById('testimonialText').value.trim();
+
+      const signatureDataUrl = sigMode === 'upload'
+        ? uploadedSigDataUrl
+        : (hasDrawn ? canvas.toDataURL('image/png') : '');
+
+      if (!signatureDataUrl) {
+        showToast('Please draw or upload your signature before generating the PDF.', 'warning');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnLabel = document.getElementById('submitBtnLabel');
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitBtnLabel) submitBtnLabel.textContent = 'Saving to Google Sheet & Drive...';
+
+      const payload = {
+        submittedAt: new Date().toLocaleString('en-IN'),
+        fullName,
+        age,
+        address,
+        phone,
+        sbAccount,
+        amountInRs,
+        statementDate,
+        testimonialText,
+        signatureDataUrl,
+        status: 'Pending'
+      };
+
+      const activeWebhookUrl = getWebhookUrl();
+      if (activeWebhookUrl && !activeWebhookUrl.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+        try {
+          await fetch(activeWebhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          showToast('Saved to Google Sheet & signature uploaded to Google Drive!', 'success');
+        } catch (err) {
+          console.error('Google Sheet sync failed:', err);
+          showToast('Could not reach Google Sheet; opening PDF anyway.', 'warning');
+        }
+      } else {
+        showToast('Note: Click "Webhook Settings" and add your deployed Web App URL to save to Google Sheet/Drive.', 'warning');
+      }
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtnLabel) submitBtnLabel.textContent = 'Save to Google Sheet & Download Statement (PDF)';
+
+      const formattedDate = statementDate
+        ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        : '';
+
+      const win = window.open('', '_blank', 'width=850,height=950');
+      if (!win) {
+        showToast('Please allow pop-ups in your browser to generate the PDF.', 'error');
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <title>Statement - ${escapeHtml(fullName)}</title>
+          <style>
+            @page { size: A4; margin: 18mm; }
+            body { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.55; margin: 0; padding: 0; }
+            .doc-header { border-bottom: 3px solid #0F2342; padding-bottom: 10px; margin-bottom: 18px; text-align: center; }
+            .doc-header h1 { margin: 0; font-size: 18px; color: #0F2342; text-transform: uppercase; letter-spacing: 0.5px; }
+            .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+            .meta-table td { padding: 7px 10px; border: 1px solid #cbd5e1; vertical-align: top; }
+            .meta-label { width: 30%; background: #f8fafc; font-weight: 700; color: #0F2342; }
+            .statement-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px; min-height: 180px; font-size: 13.5px; white-space: pre-wrap; margin-bottom: 26px; }
+            .section-title { font-size: 13px; font-weight: 700; color: #0F2342; text-transform: uppercase; margin-bottom: 6px; }
+            .sig-block { display: flex; justify-content: flex-end; margin-top: 24px; }
+            .sig-inner { text-align: center; min-width: 220px; }
+            .sig-inner img { height: 64px; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 6px; }
+            .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-size: 13px; font-weight: 700; color: #0F2342; }
+            .no-print { text-align: center; margin-top: 28px; }
+            .print-btn { background: #0F2342; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="doc-header">
+            <h1>Member Statement / Testimonial</h1>
+          </div>
+
+          <table class="meta-table">
+            <tr><td class="meta-label">Name</td><td>${escapeHtml(fullName)}</td></tr>
+            <tr><td class="meta-label">Age</td><td>${escapeHtml(age)} years</td></tr>
+            <tr><td class="meta-label">Address</td><td>${escapeHtml(address)}</td></tr>
+            <tr><td class="meta-label">Phone Number</td><td>${escapeHtml(phone)}</td></tr>
+            <tr><td class="meta-label">SB Account / FDR No.</td><td>${escapeHtml(sbAccount)}</td></tr>
+            <tr><td class="meta-label">Amount in Rs.</td><td>Rs. ${escapeHtml(amountInRs)}/-</td></tr>
+            <tr><td class="meta-label">Date</td><td>${escapeHtml(formattedDate)}</td></tr>
+          </table>
+
+          <div class="section-title">Statement / Testimonial</div>
+          <div class="statement-box">${escapeHtml(testimonialText)}</div>
+
+          <div class="sig-block">
+            <div class="sig-inner">
+              <img src="${signatureDataUrl}" alt="Signature">
+              <div class="sig-line">${escapeHtml(fullName)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">Signature of the Account Holder</div>
+            </div>
+          </div>
+
+          <div class="no-print">
+            <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+          </div>
+          <script>
+            window.addEventListener('load', function() {
+              setTimeout(function() { window.print(); }, 350);
+            });
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      showToast('PDF preview opened! Choose "Save as PDF" in the print dialog.', 'success');
+    }
+  </script>
+</body>
+</html>
