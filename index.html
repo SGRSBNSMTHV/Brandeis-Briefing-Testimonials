@@ -538,6 +538,46 @@
       }).join('');
     }
 
+    // Export Individual Record as A4 PDF (Pop-up free)
+    function printHtmlWithoutPopup(htmlContent) {
+      let printFrame = document.getElementById('pdf-print-frame');
+      if (printFrame) {
+        printFrame.remove();
+      }
+      printFrame = document.createElement('iframe');
+      printFrame.id = 'pdf-print-frame';
+      printFrame.setAttribute('aria-hidden', 'true');
+      printFrame.style.position = 'fixed';
+      printFrame.style.right = '0';
+      printFrame.style.bottom = '0';
+      printFrame.style.width = '0';
+      printFrame.style.height = '0';
+      printFrame.style.border = '0';
+      printFrame.style.visibility = 'hidden';
+      document.body.appendChild(printFrame);
+
+      const frameDoc = printFrame.contentWindow?.document || printFrame.contentDocument;
+      if (!frameDoc) {
+        showToast('Could not initialize print frame. Please try again.', 'error');
+        return;
+      }
+
+      frameDoc.open();
+      frameDoc.write(htmlContent);
+      frameDoc.close();
+
+      // Wait briefly for layout and embedded images (e.g., signature) before printing
+      setTimeout(() => {
+        try {
+          printFrame.contentWindow.focus();
+          printFrame.contentWindow.print();
+        } catch (err) {
+          console.error('Print failed:', err);
+          showToast('Unable to open print dialog on this device.', 'error');
+        }
+      }, 400);
+    }
+
     // Export Individual Record as A4 PDF
     function downloadAdminRecordPDF(sheetRow) {
       const rec = adminRecords.find(r => Number(r.sheetRow) === Number(sheetRow));
@@ -546,17 +586,11 @@
         return;
       }
 
-      const win = window.open('', '_blank', 'width=850,height=950');
-      if (!win) {
-        showToast('Please allow pop-ups in your browser to generate the PDF.', 'error');
-        return;
-      }
-
       const sigBlockHtml = rec.signatureUrl && rec.signatureUrl.startsWith('http')
         ? `<div style="font-size:11px;margin-bottom:6px;"><a href="${escapeHtml(rec.signatureUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0F2342;font-weight:700;">View Signature on Google Drive</a></div>`
         : '';
 
-      win.document.write(`
+      const pdfHtml = `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -575,9 +609,6 @@
             .sig-block { display: flex; justify-content: flex-end; margin-top: 24px; }
             .sig-inner { text-align: center; min-width: 220px; }
             .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-size: 13px; font-weight: 700; color: #0F2342; }
-            .no-print { text-align: center; margin-top: 28px; }
-            .print-btn { background: #0F2342; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-            @media print { .no-print { display: none; } }
           </style>
         </head>
         <body>
@@ -606,19 +637,12 @@
               <div style="font-size:11px;color:#64748b;margin-top:2px;">Signature of the Account Holder</div>
             </div>
           </div>
-
-          <div class="no-print">
-            <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-          </div>
-          <script>
-            window.addEventListener('load', function() {
-              setTimeout(function() { window.print(); }, 350);
-            });
-          <\/script>
         </body>
         </html>
-      `);
-      win.document.close();
+      `;
+
+      printHtmlWithoutPopup(pdfHtml);
+      showToast('Opening print dialog — choose "Save as PDF".', 'success');
     }
 
     // Convert a Google Drive share/view URL into a direct embeddable image URL for Word/HTML
@@ -1102,13 +1126,7 @@
         ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
         : '';
 
-      const win = window.open('', '_blank', 'width=850,height=950');
-      if (!win) {
-        showToast('Please allow pop-ups in your browser to generate the PDF.', 'error');
-        return;
-      }
-
-      win.document.write(`
+      const pdfHtml = `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -1128,9 +1146,6 @@
             .sig-inner { text-align: center; min-width: 220px; }
             .sig-inner img { height: 64px; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 6px; }
             .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-size: 13px; font-weight: 700; color: #0F2342; }
-            .no-print { text-align: center; margin-top: 28px; }
-            .print-btn { background: #0F2342; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-            @media print { .no-print { display: none; } }
           </style>
         </head>
         <body>
@@ -1158,20 +1173,12 @@
               <div style="font-size:11px;color:#64748b;margin-top:2px;">Signature of the Account Holder</div>
             </div>
           </div>
-
-          <div class="no-print">
-            <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-          </div>
-          <script>
-            window.addEventListener('load', function() {
-              setTimeout(function() { window.print(); }, 350);
-            });
-          <\/script>
         </body>
         </html>
-      `);
-      win.document.close();
-      showToast('PDF preview opened! Choose "Save as PDF" in the print dialog.', 'success');
+      `;
+
+      printHtmlWithoutPopup(pdfHtml);
+      showToast('Print dialog opened! Choose "Save as PDF" to download.', 'success');
     }
 
     // Initialize defaults on page load
