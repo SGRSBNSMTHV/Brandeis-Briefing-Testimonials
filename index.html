@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Member Statement & Testimonial PDF Generator</title>
+  <title>Member Statement &amp; Testimonial PDF Generator</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -37,7 +37,7 @@
           Statement &amp; PDF Utility
         </span>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Member Testimonial &amp; Briefing Generator</h1>
-        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Enter your particulars, write your statement (up to 200 words), sign, and download a formatted PDF.</p>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Enter your particulars, write your statement (up to 200 words), sign, and download a formatted PDF or Word document.</p>
       </div>
       <div class="flex items-center gap-2 self-center sm:self-start">
         <button type="button" onclick="openWebhookModal()" class="text-xs font-bold bg-navy-800 hover:bg-navy-700 border border-navy-700 text-amber-300 px-3.5 py-2 rounded-xl transition">
@@ -64,168 +64,174 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
     <!-- FORM VIEW -->
     <div id="view-form">
-    <form id="statement-form" onsubmit="handleGeneratePDF(event)" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="bg-navy-800 text-white px-5 py-3.5">
-        <h2 class="text-sm sm:text-base font-bold">1. Account Holder Particulars</h2>
-        <p class="text-xs text-slate-300 mt-0.5">All fields marked with * are mandatory.</p>
-      </div>
-      <div class="p-5 sm:p-6 space-y-5">
-        <!-- Name & Age -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <label for="fullName" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              Full Name <span class="text-red-600">*</span>
-            </label>
-            <input type="text" id="fullName" required placeholder="Full name as per bank account"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
-          </div>
-          <div>
-            <label for="age" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              Age (Years) <span class="text-red-600">*</span>
-            </label>
-            <input type="number" id="age" required min="1" max="120" placeholder="e.g. 65"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
-          </div>
+      <form id="statement-form" onsubmit="handleGeneratePDF(event)" class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-navy-800 text-white px-5 py-3.5">
+          <h2 class="text-sm sm:text-base font-bold">1. Account Holder Particulars</h2>
+          <p class="text-xs text-slate-300 mt-0.5">All fields marked with * are mandatory.</p>
         </div>
 
-        <!-- Address -->
-        <div>
-          <label for="address" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-            Full Postal Address <span class="text-red-600">*</span>
-          </label>
-          <textarea id="address" required rows="2" placeholder="Door No., Street, Area, City, PIN Code"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
-        </div>
-
-        <!-- Phone & SB Account -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="phone" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              Phone / Mobile Number <span class="text-red-600">*</span>
-            </label>
-            <input type="tel" id="phone" required maxlength="10" pattern="[0-9]{10}"
-              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
-              placeholder="10-digit mobile number"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
-          </div>
-          <div>
-            <label for="sbAccount" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              SB Account / FDR No. <span class="text-red-600">*</span>
-            </label>
-            <input type="text" id="sbAccount" required placeholder="e.g. 0011614 / FDR No."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
-          </div>
-        </div>
-
-        <!-- Date & Amount in Rs. -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="amountInRs" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              Amount in Rs. (&#8377;) <span class="text-red-600">*</span>
-            </label>
-            <input type="text" id="amountInRs" required placeholder="e.g. 62,00,000"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
-          </div>
-          <div>
-            <label for="statementDate" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              Date <span class="text-red-600">*</span>
-            </label>
-            <input type="date" id="statementDate" required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 outline-none">
-          </div>
-        </div>
-
-        <!-- Free Text Testimonial (200 words max) -->
-        <div class="pt-3 border-t border-slate-100">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
-            <label for="testimonialText" class="block text-xs font-bold text-slate-700 uppercase">
-              2. Statement / Testimonial (Up to 200 Words) <span class="text-red-600">*</span>
-            </label>
-            <span id="wordCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 w-fit">
-              0 / 200 words
-            </span>
-          </div>
-          <textarea id="testimonialText" required rows="7" oninput="enforceWordLimit()"
-            placeholder="Write your statement, hardship, or testimonial clearly here (maximum 200 words)..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
-          <p id="wordLimitWarning" class="hidden text-xs font-semibold text-amber-700 mt-1">
-            You have reached the 200-word limit.
-          </p>
-        </div>
-
-        <!-- Passport Size Photo Upload -->
-        <div class="pt-3 border-t border-slate-100 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">3. Passport Size Photo <span class="text-slate-400 font-normal">(Optional)</span></h3>
-            <span class="text-[11px] text-slate-500">JPG / PNG &bull; Printed in Word report box</span>
-          </div>
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <label for="photoFileInput" class="flex-1 w-full flex items-center justify-center rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
-              <span>Click to Upload Passport Size Photo (PNG / JPG)</span>
-              <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
-            </label>
-            <div id="photoPreviewWrap" class="hidden flex flex-col items-center gap-1 shrink-0">
-              <img id="photoPreview" src="" alt="Passport photo preview" class="w-20 h-24 object-cover border-2 border-navy-900 rounded-lg bg-white shadow-sm">
-              <button type="button" onclick="clearUploadedPhoto()" class="text-[11px] font-semibold text-red-600 hover:text-red-800">Remove</button>
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Name & Age -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="fullName" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                Full Name <span class="text-red-600">*</span>
+              </label>
+              <input type="text" id="fullName" required placeholder="Full name as per bank account"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
             </div>
-          </div>
-        </div>
-
-        <!-- Signature Capture -->
-        <div class="pt-3 border-t border-slate-100 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">4. Capture Signature <span class="text-red-600">*</span></h3>
-            <div class="inline-flex rounded-lg bg-slate-200 p-0.5 text-xs font-bold">
-              <button type="button" id="sig-tab-draw" onclick="switchSigMode('draw')" class="px-3 py-1 rounded-md bg-navy-900 text-white transition">Draw</button>
-              <button type="button" id="sig-tab-upload" onclick="switchSigMode('upload')" class="px-3 py-1 rounded-md text-slate-700 transition">Upload Image</button>
+            <div>
+              <label for="age" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                Age (Years) <span class="text-red-600">*</span>
+              </label>
+              <input type="number" id="age" required min="1" max="120" placeholder="e.g. 65"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
             </div>
           </div>
 
-          <!-- Draw Panel -->
-          <div id="sig-panel-draw" class="space-y-1.5">
-            <div class="relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
-              <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
-                Sign here using mouse or finger
+          <!-- Address -->
+          <div>
+            <label for="address" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Full Postal Address <span class="text-red-600">*</span>
+            </label>
+            <textarea id="address" required rows="2" placeholder="Door No., Street, Area, City, PIN Code"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
+          </div>
+
+          <!-- Phone & SB Account -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="phone" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                Phone / Mobile Number <span class="text-red-600">*</span>
+              </label>
+              <input type="tel" id="phone" required maxlength="10" pattern="[0-9]{10}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                placeholder="10-digit mobile number"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            </div>
+            <div>
+              <label for="sbAccount" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                SB Account / FDR No. <span class="text-red-600">*</span>
+              </label>
+              <input type="text" id="sbAccount" required placeholder="e.g. 0011614 / FDR No."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            </div>
+          </div>
+
+          <!-- Amount & Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="amountInRs" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                Amount in Rs. (&#8377;) <span class="text-red-600">*</span>
+              </label>
+              <input type="text" id="amountInRs" required placeholder="e.g. 62,00,000"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none">
+            </div>
+            <div>
+              <label for="statementDate" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                Date <span class="text-red-600">*</span>
+              </label>
+              <input type="date" id="statementDate" required
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-navy-700 outline-none">
+            </div>
+          </div>
+
+          <!-- Free Text Testimonial (200 words max) -->
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+              <label for="testimonialText" class="block text-xs font-bold text-slate-700 uppercase">
+                2. Statement / Testimonial (Up to 200 Words) <span class="text-red-600">*</span>
+              </label>
+              <span id="wordCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 w-fit">
+                0 / 200 words
               </span>
-              <canvas id="signatureCanvas" class="w-full h-36 block touch-none cursor-crosshair"></canvas>
             </div>
-            <div class="flex justify-end">
-              <button type="button" onclick="clearCanvas()" class="text-xs font-semibold text-red-600 hover:text-red-800">Clear Signature</button>
+            <textarea id="testimonialText" required rows="7" oninput="enforceWordLimit()"
+              placeholder="Write your statement, hardship, or testimonial clearly here (maximum 200 words)..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm leading-relaxed focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20 outline-none"></textarea>
+            <p id="wordLimitWarning" class="hidden text-xs font-semibold text-amber-700 mt-1">
+              You have reached the 200-word limit.
+            </p>
+          </div>
+
+          <!-- Passport Size Photo Upload -->
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">
+                3. Passport Size Photo <span class="text-slate-400 font-normal">(Optional)</span>
+              </h3>
+              <span class="text-[11px] text-slate-500">JPG / PNG &bull; Printed in Word report box</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <label for="photoFileInput" class="flex-1 w-full flex items-center justify-center rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
+                <span>Click to Upload Passport Size Photo (PNG / JPG)</span>
+                <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+              </label>
+              <div id="photoPreviewWrap" class="hidden flex flex-col items-center gap-1 shrink-0">
+                <img id="photoPreview" src="" alt="Passport photo preview" class="w-20 h-24 object-cover border-2 border-navy-900 rounded-lg bg-white shadow-sm">
+                <button type="button" onclick="clearUploadedPhoto()" class="text-[11px] font-semibold text-red-600 hover:text-red-800">Remove</button>
+              </div>
             </div>
           </div>
 
-          <!-- Upload Panel -->
-          <div id="sig-panel-upload" class="hidden space-y-2">
-            <label for="sigFileInput" class="flex items-center justify-center w-full rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
-              <span>Click to Select Scanned Signature Image (PNG / JPG)</span>
-              <input type="file" id="sigFileInput" accept="image/*" onchange="handleSigUpload(event)" class="hidden">
-            </label>
-            <div id="sigUploadPreviewWrap" class="hidden flex flex-col items-center gap-1.5">
-              <img id="sigUploadPreview" src="" alt="Signature preview" class="h-16 object-contain border rounded-lg bg-white p-1">
-              <button type="button" onclick="clearUploadedSig()" class="text-xs font-semibold text-red-600 hover:text-red-800">Remove</button>
+          <!-- Signature Capture -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">
+                4. Capture Signature <span class="text-red-600">*</span>
+              </h3>
+              <div class="inline-flex rounded-lg bg-slate-200 p-0.5 text-xs font-bold">
+                <button type="button" id="sig-tab-draw" onclick="switchSigMode('draw')" class="px-3 py-1 rounded-md bg-navy-900 text-white transition">Draw</button>
+                <button type="button" id="sig-tab-upload" onclick="switchSigMode('upload')" class="px-3 py-1 rounded-md text-slate-700 transition">Upload Image</button>
+              </div>
+            </div>
+
+            <!-- Draw Panel -->
+            <div id="sig-panel-draw" class="space-y-1.5">
+              <div class="relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+                <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                  Sign here using mouse or finger
+                </span>
+                <canvas id="signatureCanvas" class="w-full h-36 block touch-none cursor-crosshair"></canvas>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="clearCanvas()" class="text-xs font-semibold text-red-600 hover:text-red-800">Clear Signature</button>
+              </div>
+            </div>
+
+            <!-- Upload Panel -->
+            <div id="sig-panel-upload" class="hidden space-y-2">
+              <label for="sigFileInput" class="flex items-center justify-center w-full rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold py-4 px-4 text-xs cursor-pointer transition">
+                <span>Click to Select Scanned Signature Image (PNG / JPG)</span>
+                <input type="file" id="sigFileInput" accept="image/*" onchange="handleSigUpload(event)" class="hidden">
+              </label>
+              <div id="sigUploadPreviewWrap" class="hidden flex flex-col items-center gap-1.5">
+                <img id="sigUploadPreview" src="" alt="Signature preview" class="h-16 object-contain border rounded-lg bg-white p-1">
+                <button type="button" onclick="clearUploadedSig()" class="text-xs font-semibold text-red-600 hover:text-red-800">Remove</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Submit Buttons -->
-        <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3"/>
-            </svg>
-            <span id="submitBtnLabel">Save &amp; Download PDF</span>
-          </button>
-          <button type="button" onclick="downloadFormAsWord()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
-            </svg>
-            <span>Download Word (.doc)</span>
-          </button>
+          <!-- Submit Buttons -->
+          <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3"/>
+              </svg>
+              <span id="submitBtnLabel">Save &amp; Download PDF</span>
+            </button>
+            <button type="button" onclick="downloadFormAsWord()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>Download Word (.doc)</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
     </div>
 
     <!-- ADMIN APPROVAL VIEW -->
@@ -258,66 +264,66 @@
 
       <!-- Protected Admin Content -->
       <div id="admin-protected-content" class="hidden space-y-5">
-      <!-- Stats -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500 uppercase">Total</div>
-          <div id="stat-total" class="text-2xl font-extrabold text-navy-900 mt-1">0</div>
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Total</div>
+            <div id="stat-total" class="text-2xl font-extrabold text-navy-900 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Pending</div>
+            <div id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Approved</div>
+            <div id="stat-approved" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          </div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500 uppercase">Pending</div>
-          <div id="stat-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-bold text-slate-500 uppercase">Approved</div>
-          <div id="stat-approved" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-        </div>
-      </div>
 
-      <!-- Toolbar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="fetchAdminRecords(true)" class="bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-            Refresh from Google Sheet
-          </button>
-          <button type="button" onclick="openWebhookModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-            Webhook Settings &amp; Script
-          </button>
-          <button type="button" onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
-            Logout
-          </button>
+        <!-- Toolbar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="fetchAdminRecords(true)" class="bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              Refresh from Google Sheet
+            </button>
+            <button type="button" onclick="openWebhookModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              Webhook Settings &amp; Script
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              Logout
+            </button>
+          </div>
+          <select id="adminStatusFilter" onchange="renderAdminTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
         </div>
-        <select id="adminStatusFilter" onchange="renderAdminTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold outline-none">
-          <option value="">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Approved">Approved</option>
-          <option value="Rejected">Rejected</option>
-        </select>
-      </div>
 
-      <!-- Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-navy-900 text-white uppercase text-[11px] tracking-wider">
-              <tr>
-                <th class="py-3 px-3 text-center">Sl</th>
-                <th class="py-3 px-3">Name, Age &amp; Address</th>
-                <th class="py-3 px-3">SB / FDR &amp; Amount</th>
-                <th class="py-3 px-3">Statement Preview</th>
-                <th class="py-3 px-3 text-center">Photo</th>
-                <th class="py-3 px-3 text-center">Signature</th>
-                <th class="py-3 px-3 text-center">Status</th>
-                <th class="py-3 px-3 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
+        <!-- Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-navy-900 text-white uppercase text-[11px] tracking-wider">
+                <tr>
+                  <th class="py-3 px-3 text-center">Sl</th>
+                  <th class="py-3 px-3">Name, Age &amp; Address</th>
+                  <th class="py-3 px-3">SB / FDR &amp; Amount</th>
+                  <th class="py-3 px-3">Statement Preview</th>
+                  <th class="py-3 px-3 text-center">Photo</th>
+                  <th class="py-3 px-3 text-center">Signature</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                  <th class="py-3 px-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="admin-empty" class="hidden py-10 text-center text-slate-500 text-sm">
+            No testimonials found. Click <strong>Refresh from Google Sheet</strong> to load live entries.
+          </div>
         </div>
-        <div id="admin-empty" class="hidden py-10 text-center text-slate-500 text-sm">
-          No testimonials found. Click <strong>Refresh from Google Sheet</strong> to load live entries.
-        </div>
-      </div>
       </div>
     </section>
   </main>
@@ -345,15 +351,23 @@
   </div>
 
   <script>
-    // Default placeholder; overridden by Webhook Settings modal (saved in localStorage)
+    // Configuration
     const DEFAULT_STATEMENT_WEBHOOK_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
     const WEBHOOK_STORAGE_KEY = 'statement_testimonial_webhook_url_v1';
     const ADMIN_AUTH_KEY = 'statement_admin_session_v1';
     const ADMIN_USER = 'vedike_admin';
     const ADMIN_PASS = 'SGRB@2026';
+    const MAX_WORDS = 200;
+
+    // App State
     let isAdminLoggedIn = false;
     let adminRecords = [];
+    let sigMode = 'draw';
+    let hasDrawn = false;
+    let uploadedSigDataUrl = '';
+    let uploadedPhotoDataUrl = '';
 
+    // Admin Auth Helpers
     function isAdminSessionActive() {
       if (isAdminLoggedIn) return true;
       try { return sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true'; } catch (e) { return false; }
@@ -392,6 +406,7 @@
       showToast('Logged out of Admin Tool.', 'info');
     }
 
+    // Webhook Helpers
     function getWebhookUrl() {
       try {
         return (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim() || DEFAULT_STATEMENT_WEBHOOK_URL;
@@ -422,6 +437,7 @@
       }
     }
 
+    // Tab Navigation
     function switchTab(tab) {
       const formView = document.getElementById('view-form');
       const adminView = document.getElementById('view-admin');
@@ -445,6 +461,7 @@
       }
     }
 
+    // Fetch Live Records from Google Sheet
     async function fetchAdminRecords(showMsg = true) {
       const url = getWebhookUrl();
       if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
@@ -521,6 +538,7 @@
       }).join('');
     }
 
+    // Export Individual Record as A4 PDF
     function downloadAdminRecordPDF(sheetRow) {
       const rec = adminRecords.find(r => Number(r.sheetRow) === Number(sheetRow));
       if (!rec) {
@@ -591,6 +609,18 @@
 
           <div class="no-print">
             <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+          </div>
+          <script>
+            window.addEventListener('load', function() {
+              setTimeout(function() { window.print(); }, 350);
+            });
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
     // Convert a Google Drive share/view URL into a direct embeddable image URL for Word/HTML
     function getDriveDirectImageUrl(url) {
       if (!url || typeof url !== 'string') return '';
@@ -658,7 +688,6 @@
           </style>
         </head>
         <body>
-          <!-- Header: From details + Passport Size Photo Box -->
           <table class="top-table">
             <tr>
               <td style="padding-right: 14px;">
@@ -765,9 +794,10 @@
         return;
       }
 
+      const canvas = document.getElementById('signatureCanvas');
       const signatureDataUrl = sigMode === 'upload'
         ? uploadedSigDataUrl
-        : (hasDrawn ? canvas.toDataURL('image/png') : '');
+        : (hasDrawn && canvas ? canvas.toDataURL('image/png') : '');
 
       const formattedDate = statementDate
         ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -787,6 +817,7 @@
       });
     }
 
+    // Two-Way Status Update (Approve / Reject & Delete)
     async function updateTestimonialStatus(sheetRow, newStatus) {
       const url = getWebhookUrl();
       if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
@@ -824,20 +855,10 @@
       }
     }
 
-    const MAX_WORDS = 200;
-    let sigMode = 'draw';
-    let hasDrawn = false;
-    let uploadedSigDataUrl = '';
-    let uploadedPhotoDataUrl = '';
-    // Initialize default date and responsive signature canvas
-    window.addEventListener('DOMContentLoaded', () => {
-      const dateInput = document.getElementById('statementDate');
-      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
-      initSignaturePad();
-    });
-
+    // Toast Utility
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const colors = {
         success: 'bg-emerald-600 text-white border-emerald-500',
         warning: 'bg-amber-500 text-navy-900 border-amber-400',
@@ -851,7 +872,7 @@
       setTimeout(() => el.remove(), 3500);
     }
 
-    // Live 200-word counter and hard limit
+    // Live 200-word counter
     function enforceWordLimit() {
       const textarea = document.getElementById('testimonialText');
       const badge = document.getElementById('wordCountBadge');
@@ -889,6 +910,7 @@
     let drawing = false;
 
     function resizeSigCanvas() {
+      if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         canvas.width = rect.width;
@@ -900,6 +922,7 @@
     }
 
     function initSignaturePad() {
+      if (!canvas) return;
       resizeSigCanvas();
       window.addEventListener('resize', resizeSigCanvas);
 
@@ -945,6 +968,7 @@
     }
 
     function clearCanvas() {
+      if (!canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasDrawn = false;
       document.getElementById('sigPlaceholder')?.classList.remove('hidden');
@@ -1011,7 +1035,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Generate clean printable A4 PDF view & save data + signature to Google Sheet/Drive
+    // Form Submit: Save to Google Sheet/Drive & Open A4 PDF
     async function handleGeneratePDF(e) {
       e.preventDefault();
 
@@ -1026,7 +1050,7 @@
 
       const signatureDataUrl = sigMode === 'upload'
         ? uploadedSigDataUrl
-        : (hasDrawn ? canvas.toDataURL('image/png') : '');
+        : (hasDrawn && canvas ? canvas.toDataURL('image/png') : '');
 
       if (!signatureDataUrl) {
         showToast('Please draw or upload your signature before generating the PDF.', 'warning');
@@ -1072,7 +1096,7 @@
       }
 
       if (submitBtn) submitBtn.disabled = false;
-      if (submitBtnLabel) submitBtnLabel.textContent = 'Save to Google Sheet & Download Statement (PDF)';
+      if (submitBtnLabel) submitBtnLabel.textContent = 'Save & Download PDF';
 
       const formattedDate = statementDate
         ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -1149,6 +1173,13 @@
       win.document.close();
       showToast('PDF preview opened! Choose "Save as PDF" in the print dialog.', 'success');
     }
+
+    // Initialize defaults on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('statementDate');
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+      initSignaturePad();
+    });
   </script>
 </body>
 </html>
