@@ -465,7 +465,7 @@
     // Fetch Live Records from Google Sheet
     async function fetchAdminRecords(showMsg = true) {
       const url = getWebhookUrl();
-      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT') || url.includes('YOUR_DEPLOYED_STATEMENT_SCRIPT_ID')) {
         if (showMsg) showToast('Click "Webhook Settings" and paste your deployed Web App URL first.', 'warning');
         renderAdminTable();
         return;
@@ -845,7 +845,7 @@
     // Two-Way Status Update (Approve / Reject & Delete)
     async function updateTestimonialStatus(sheetRow, newStatus) {
       const url = getWebhookUrl();
-      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+      if (!url || url.includes('YOUR_GOOGLE_APPS_SCRIPT') || url.includes('YOUR_DEPLOYED_STATEMENT_SCRIPT_ID')) {
         showToast('Please set your Webhook URL first.', 'warning');
         return;
       }
@@ -1103,7 +1103,7 @@
       };
 
       const activeWebhookUrl = getWebhookUrl();
-      if (activeWebhookUrl && !activeWebhookUrl.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+      if (activeWebhookUrl && !activeWebhookUrl.includes('YOUR_GOOGLE_APPS_SCRIPT') && !activeWebhookUrl.includes('YOUR_DEPLOYED_STATEMENT_SCRIPT_ID')) {
         try {
           await fetch(activeWebhookUrl, {
             method: 'POST',
