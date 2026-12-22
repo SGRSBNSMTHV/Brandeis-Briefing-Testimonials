@@ -352,8 +352,9 @@
 
   <script>
     // Configuration
-    // Paste your deployed Statement_Code.gs Web App URL below (ends with /exec)
-    const DEFAULT_STATEMENT_WEBHOOK_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_STATEMENT_SCRIPT_ID/exec';
+    // REPLACE this URL with your REAL deployed Google Apps Script Web App URL (ends with /exec)
+    // Hardcoding it here ensures EVERY remote member's browser submits directly to your Google Sheet!
+    const DEFAULT_STATEMENT_WEBHOOK_URL = 'https://script.google.com/macros/s/PASTE_YOUR_REAL_SCRIPT_ID_HERE/exec';
     const WEBHOOK_STORAGE_KEY = 'statement_testimonial_webhook_url_v1';
     const ADMIN_AUTH_KEY = 'statement_admin_session_v1';
     const ADMIN_USER = 'vedike_admin';
@@ -410,10 +411,12 @@
     // Webhook Helpers
     function getWebhookUrl() {
       try {
-        return (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim() || DEFAULT_STATEMENT_WEBHOOK_URL;
-      } catch (e) {
-        return DEFAULT_STATEMENT_WEBHOOK_URL;
-      }
+        const saved = (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim();
+        if (saved && saved.startsWith('https://script.google.com/')) {
+          return saved;
+        }
+      } catch (e) {}
+      return DEFAULT_STATEMENT_WEBHOOK_URL;
     }
 
     function openWebhookModal() {
