@@ -223,11 +223,11 @@
               </svg>
               <span id="submitBtnLabel">Save &amp; Download PDF</span>
             </button>
-            <button type="button" onclick="downloadFormAsWord()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
+            <button type="button" onclick="downloadFormAsWord()" id="wordBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
               </svg>
-              <span>Download Word (.doc)</span>
+              <span id="wordBtnLabel">Save &amp; Download Word (.doc)</span>
             </button>
           </div>
         </div>
@@ -807,7 +807,28 @@
       exportRecordToWord(rec);
     }
 
-    function downloadFormAsWord() {
+    // Shared helper: send member data + images to centralized Google Sheet & Drive (generates & stores .doc)
+    async function syncPayloadToGoogleSheet(payload) {
+      const activeWebhookUrl = getWebhookUrl();
+      if (!activeWebhookUrl || activeWebhookUrl.includes('PASTE_YOUR_REAL_SCRIPT_ID_HERE') || activeWebhookUrl.includes('YOUR_GOOGLE_APPS_SCRIPT') || activeWebhookUrl.includes('YOUR_DEPLOYED_STATEMENT_SCRIPT_ID')) {
+        showToast('Warning: Admin has not set the centralized Web App URL in index.html yet.', 'warning');
+        return false;
+      }
+      try {
+        await fetch(activeWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        console.error('Google Sheet sync failed:', err);
+        return false;
+      }
+    }
+
+    async function downloadFormAsWord() {
       const fullName = document.getElementById('fullName').value.trim();
       const age = document.getElementById('age').value.trim();
       const address = document.getElementById('address').value.trim();
@@ -831,7 +852,13 @@
         ? new Date(statementDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })
         : '';
 
-      exportRecordToWord({
+      const wordBtn = document.getElementById('wordBtn');
+      const wordBtnLabel = document.getElementById('wordBtnLabel');
+      if (wordBtn) wordBtn.disabled = true;
+      if (wordBtnLabel) wordBtnLabel.textContent = 'Saving Word Doc to Google Sheet...';
+
+      const payload = {
+        submittedAt: new Date().toLocaleString('en-IN'),
         fullName,
         age,
         address,
@@ -841,8 +868,22 @@
         statementDate: formattedDate,
         testimonialText,
         signatureDataUrl,
-        photoDataUrl: uploadedPhotoDataUrl
-      });
+        photoDataUrl: uploadedPhotoDataUrl,
+        status: 'Pending'
+      };
+
+      // Sync to Google Sheet & Google Drive (Statement_Code.gs creates & links the .doc file)
+      const synced = await syncPayloadToGoogleSheet(payload);
+      if (synced) {
+        showToast('Word document saved to Google Drive & recorded in Google Sheet!', 'success');
+      } else {
+        showToast('Could not reach Google Sheet; downloading Word file locally.', 'warning');
+      }
+
+      if (wordBtn) wordBtn.disabled = false;
+      if (wordBtnLabel) wordBtnLabel.textContent = 'Save & Download Word (.doc)';
+
+      exportRecordToWord(payload);
     }
 
     // Two-Way Status Update (Approve / Reject & Delete)
@@ -1105,22 +1146,11 @@
         status: 'Pending'
       };
 
-      const activeWebhookUrl = getWebhookUrl();
-      if (activeWebhookUrl && !activeWebhookUrl.includes('YOUR_GOOGLE_APPS_SCRIPT') && !activeWebhookUrl.includes('YOUR_DEPLOYED_STATEMENT_SCRIPT_ID')) {
-        try {
-          await fetch(activeWebhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          showToast('Saved to Google Sheet & signature uploaded to Google Drive!', 'success');
-        } catch (err) {
-          console.error('Google Sheet sync failed:', err);
-          showToast('Could not reach Google Sheet; opening PDF anyway.', 'warning');
-        }
+      const synced = await syncPayloadToGoogleSheet(payload);
+      if (synced) {
+        showToast('Saved to Google Sheet & Word doc/signature uploaded to Google Drive!', 'success');
       } else {
-        showToast('Note: Click "Webhook Settings" and add your deployed Web App URL to save to Google Sheet/Drive.', 'warning');
+        showToast('Could not reach Google Sheet; opening PDF anyway.', 'warning');
       }
 
       if (submitBtn) submitBtn.disabled = false;
